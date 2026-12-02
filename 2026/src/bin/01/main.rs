@@ -1,7 +1,9 @@
 use std::{cmp::Reverse, collections::HashMap, fs};
 
+const INPUT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/src/bin/01/input.txt");
+
 fn main() {
-    let input = fs::read_to_string("input.txt").expect("error reading input");
+    let input = fs::read_to_string(INPUT).expect("error reading input");
     let mut counts: HashMap<u64, usize> = HashMap::new();
     for line in input.lines() {
         let n: u64 = line.parse().expect("input should only contain integers");
