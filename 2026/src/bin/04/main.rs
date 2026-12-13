@@ -4,6 +4,7 @@ const INPUT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/src/bin/04/input.txt")
 
 fn main() {
     let input = fs::read_to_string(INPUT).expect("error reading input");
+    let single_barcode: String = input.lines().collect();
     let mut total = 0;
 
     for barcode in input.lines() {
@@ -11,6 +12,7 @@ fn main() {
     }
 
     println!("Part 1: {total}");
+    println!("Part 2: {}", min_instructions(&single_barcode));
 }
 
 // We split the barcode into blocks of length k and try k from smallest to largest
