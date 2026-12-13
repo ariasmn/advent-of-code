@@ -21,6 +21,7 @@ fn main() {
     }
 
     println!("Part 1: {}", part1(&lights));
+    println!("Part 2: {:?}", part2(&lights));
 }
 
 // The lights are a square grid (side = sqrt of the light count), but tangled into
@@ -88,7 +89,116 @@ fn part1(lights: &HashMap<i64, Vec<i64>>) -> i64 {
         }
     }
 
-    panic!("no light found in the middle of the grid");
+    panic!("no light found in the middle of the grid")
+}
+
+// Lot of copypastying here but I just can't be bothered anymore
+// Part 2: part 1 gave every light a (row, col), but in an arbitrary orientation,
+// because we picked the origin corner ourselves. The puzzle pins the real one with
+// 3 lights: 1 -> (47,30), 2 -> (29,59), 3 -> (56,35).
+//
+// The idea is the same as 2022 day 8 (where we looked at the tree grid from every
+// side): just keep rotating the grid 90° and checking if the anchors match.
+// If the 4 rotations don't match, mirror the grid and try the 4 rotations again.
+// That's the 8 ways a square grid can sit. Then apply the winning one to 2026.
+fn part2(lights: &HashMap<i64, Vec<i64>>) -> (i64, i64) {
+    // Same reconstruction as part 1, repeated on purpose to keep each part standalone.
+    let n = (lights.len() as f64).sqrt() as i64;
+
+    let mut corners: Vec<i64> = Vec::new();
+    for (&id, conns) in lights {
+        if conns.len() == 2 {
+            corners.push(id);
+        }
+    }
+
+    let origin_corner = corners[0];
+    let dist_from_origin = bfs(lights, origin_corner);
+
+    let mut adjacent_corners: Vec<i64> = Vec::new();
+    for &corner in &corners {
+        if corner != origin_corner && dist_from_origin[&corner] == n - 1 {
+            adjacent_corners.push(corner);
+        }
+    }
+
+    let row_axis_corner = adjacent_corners[0];
+    let col_axis_corner = adjacent_corners[1];
+    let dist_from_row_axis = bfs(lights, row_axis_corner);
+    let dist_from_col_axis = bfs(lights, col_axis_corner);
+
+    let mut positions: HashMap<i64, (i64, i64)> = HashMap::new();
+    for (&id, _) in lights {
+        let row = (dist_from_origin[&id] - dist_from_row_axis[&id] + n - 1) / 2;
+        let col = (dist_from_origin[&id] - dist_from_col_axis[&id] + n - 1) / 2;
+        positions.insert(id, (row, col));
+    }
+
+    let anchors: [(i64, (i64, i64)); 3] = [(1, (47, 30)), (2, (29, 59)), (3, (56, 35))];
+
+    // Try the grid as-is, rotating 90° each time (0, 90, 180, 270)...
+    let mut current = positions.clone();
+    for _ in 0..4 {
+        // The shift comes from the first anchor: its real coords minus where this
+        // orientation puts it. Every other light gets the same shift.
+        let p1 = current[&1];
+        let shift = (anchors[0].1.0 - p1.0, anchors[0].1.1 - p1.1);
+
+        let mut matches = true;
+        for &(id, t) in &anchors {
+            let p = current[&id];
+            if (p.0 + shift.0, p.1 + shift.1) != t {
+                matches = false;
+                break;
+            }
+        }
+        if matches {
+            let p = current[&2026];
+            return (p.0 + shift.0, p.1 + shift.1);
+        }
+
+        rotate_grid(&mut current);
+    }
+
+    // None matched: mirror the grid and try the 4 rotations again.
+    mirror_grid(&mut current);
+    for _ in 0..4 {
+        let p1 = current[&1];
+        let shift = (anchors[0].1.0 - p1.0, anchors[0].1.1 - p1.1);
+
+        let mut matches = true;
+        for &(id, t) in &anchors {
+            let p = current[&id];
+            if (p.0 + shift.0, p.1 + shift.1) != t {
+                matches = false;
+                break;
+            }
+        }
+        if matches {
+            let p = current[&2026];
+            return (p.0 + shift.0, p.1 + shift.1);
+        }
+
+        rotate_grid(&mut current);
+    }
+
+    panic!("no rotation/flip matches the given coordinates")
+}
+
+// Rotate the whole grid 90°.
+fn rotate_grid(positions: &mut HashMap<i64, (i64, i64)>) {
+    for p in positions.values_mut() {
+        let (r, c) = *p;
+        *p = (c, -r);
+    }
+}
+
+// Mirror the whole grid.
+fn mirror_grid(positions: &mut HashMap<i64, (i64, i64)>) {
+    for p in positions.values_mut() {
+        let (r, c) = *p;
+        *p = (r, -c);
+    }
 }
 
 fn bfs(lights: &HashMap<i64, Vec<i64>>, start: i64) -> HashMap<i64, i64> {
