@@ -70,6 +70,7 @@ fn main() {
     }
 
     println!("Part 1: {}", part1(&buttons));
+    println!("Part 2: {}", part2(&buttons));
 }
 
 // Good old BFS!
@@ -89,6 +90,28 @@ fn part1(buttons: &[Button]) -> u64 {
             let next_value = button.apply(current_value);
             if visited.insert(next_value) {
                 queue.push_back((next_value, presses + 1)); // We append new values to the queue
+            }
+        }
+    }
+
+    visited.iter().sum()
+}
+
+// Same BFS, but without the press limit. The four digit screen makes the state
+// space finite (0..=9999), so the search always ends. Presses that would go over
+// four digits do nothing, so we simply don't enqueue them.
+fn part2(buttons: &[Button]) -> u64 {
+    let mut visited: HashSet<u64> = HashSet::new();
+    visited.insert(0);
+
+    let mut queue: VecDeque<u64> = VecDeque::new();
+    queue.push_back(0);
+
+    while let Some(current_value) = queue.pop_front() {
+        for button in buttons {
+            let next_value = button.apply(current_value);
+            if next_value <= 9999 && visited.insert(next_value) {
+                queue.push_back(next_value);
             }
         }
     }
