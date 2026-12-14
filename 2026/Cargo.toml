@@ -3,3 +3,6 @@ name = "aoc_2026"
 version = "0.1.0"
 edition = "2024"
 publish = false
+
+[dependencies]
+z3 = "0.12"
