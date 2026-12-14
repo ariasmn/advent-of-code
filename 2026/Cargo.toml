@@ -5,4 +5,9 @@ edition = "2024"
 publish = false
 
 [dependencies]
-z3 = "0.12"
+z3 = { version = "0.12", optional = true }
+
+[[bin]]
+name = "07"
+path = "src/bin/07/main.rs"
+required-features = ["z3"]
