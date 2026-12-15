@@ -12,3 +12,4 @@ Also, you might find a lot of comments in the code. This is because I use these 
 - [2022: Go/Golang](./2022)
 - [2023: C](./2023)
 - [2025: Gleam](./2025)
+- [2026: Rust](./2026)
